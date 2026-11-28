@@ -6,6 +6,20 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [1.2.8] - 2026-11-28
+
+### Fixed
+
+- Refresh the active module in the language status item when `angelscript.modules` changes, for example after **Set as Module Entry Point** or **Set as Module Folder** in the Explorer. It kept showing "No modules" until the server restarted.
+
+- **Switch Active Module** now reaches the server with the default `angelscript.configurationTarget`. The status item showed the isolated module, but the server kept checking every module and kept the diagnostics of the others. Setting a module from the Explorer also drops a stale isolation, so the new module is not hidden.
+
+### Changed
+
+- The READMEs gain demos of folder and file modules, of the errors of each module in the Problems panel, and of switching between several host stubs. The module and stub demos use the same editor settings as the other GIFs.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-lsp/compare/v1.2.7...v1.2.8
+
 ## [1.2.7] - 2026-11-28
 
 ### Changed
