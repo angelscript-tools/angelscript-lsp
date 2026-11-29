@@ -1084,6 +1084,68 @@ TEST_SUITE("analysis/formatting/Formatting")
         CHECK(out.find("a & " + fnName + "(b)") != std::string::npos);
     }
 
+    TEST_CASE("Formatting - A reference after an array suffix or the any type stays a declarator")
+    {
+        const std::string typeName = test::GenerateRandomSymbolName("Item");
+        const std::string fnName = test::GenerateRandomSymbolName("take");
+        const std::string source = "class " + typeName + " { " + typeName + "[]&" + fnName + "(const " + typeName +
+                                   "[]&in x, ?&out a); " + typeName + "[]@pick(" + typeName + "[]@&in v); }";
+
+        FormatCodeOptions left;
+        left.options.tabSize = 4;
+        left.options.insertSpaces = true;
+        left.referenceAlignment = ReferenceAlignment::Left;
+        left.pointerAlignment = PointerAlignment::Left;
+        const std::string leftOut = FormatSourceCode(source, left);
+        CHECK(leftOut.find(typeName + "[]& " + fnName + "(const " + typeName + "[]& in x, ?& out a);") !=
+              std::string::npos);
+        CHECK(leftOut.find(typeName + "[]@ pick(" + typeName + "[]@& in v);") != std::string::npos);
+
+        FormatCodeOptions right = left;
+        right.referenceAlignment = ReferenceAlignment::Right;
+        CHECK(FormatSourceCode(source, right)
+                  .find(typeName + "[] &" + fnName + "(const " + typeName + "[] &in x, ? &out a);") !=
+              std::string::npos);
+
+        FormatCodeOptions middle = left;
+        middle.referenceAlignment = ReferenceAlignment::Middle;
+        CHECK(FormatSourceCode(source, middle)
+                  .find(typeName + "[] & " + fnName + "(const " + typeName + "[] & in x, ? & out a);") !=
+              std::string::npos);
+    }
+
+    TEST_CASE("Formatting - A built-in array type takes no space before its brackets")
+    {
+        const std::string name = test::GenerateRandomSymbolName("data");
+        const std::string source = "class C { int[] " + name + "; uint8[][] grid; float[]@ " + name + "2; }";
+
+        FormatCodeOptions opts;
+        opts.options.tabSize = 4;
+        opts.options.insertSpaces = true;
+        const std::string out = FormatSourceCode(source, opts);
+        CHECK(out.find("int[] " + name + ";") != std::string::npos);
+        CHECK(out.find("uint8[][] grid;") != std::string::npos);
+        CHECK(out.find("float[]@ " + name + "2;") != std::string::npos);
+        CHECK(out.find("int []") == std::string::npos);
+    }
+
+    TEST_CASE("Formatting - K&R puts the brace of a type or namespace after a space")
+    {
+        const std::string typeName = test::GenerateRandomSymbolName("Shape");
+        const std::string source =
+            "enum E{A}\nclass " + typeName + "<class T>{}\nnamespace N{}\nclass " + typeName + "2{}";
+
+        FormatCodeOptions opts;
+        opts.options.tabSize = 4;
+        opts.options.insertSpaces = true;
+        opts.braceStyle = BraceStyle::KAndR;
+        const std::string out = FormatSourceCode(source, opts);
+        CHECK(out.find("enum E {") != std::string::npos);
+        CHECK(out.find("class " + typeName + "<class T> {") != std::string::npos);
+        CHECK(out.find("namespace N {") != std::string::npos);
+        CHECK(out.find("class " + typeName + "2 {") != std::string::npos);
+    }
+
     TEST_CASE("Formatting - CombinatorialSpacingRulesTest")
     {
         const std::string fn = test::GenerateRandomSymbolName("calc");

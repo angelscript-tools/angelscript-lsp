@@ -109,11 +109,13 @@ static PointerAlignment EffectiveRefAlignment(const FormatCodeOptions& opts)
     return opts.pointerAlignment;
 }
 
-static std::optional<bool> CheckRightAtSpacing(const Token& prev, PointerAlignment pointerAlignment)
+static std::optional<bool> CheckRightAtSpacing(const std::vector<Token>& tokens, size_t prevIdx,
+                                               PointerAlignment pointerAlignment)
 {
+    const auto& prev = tokens[prevIdx];
     if (prev.type == TokenType::At)
         return false;
-    if (IsTypeLikePrecedingToken(prev))
+    if (IsTypeLikeAt(tokens, prevIdx))
         return pointerAlignment == PointerAlignment::Right || pointerAlignment == PointerAlignment::Middle;
     if (prev.type == TokenType::OpenParen || prev.type == TokenType::OpenBracket || prev.type == TokenType::OpenBrace)
         return false;
@@ -179,7 +181,7 @@ static std::optional<bool> CheckTemplateBracketSpacing(const Token& prev, const 
         if (curr.type == TokenType::OpenParen)
             return false;
         return curr.type == TokenType::Identifier || curr.type == TokenType::Keyword ||
-               curr.type == TokenType::Operator;
+               curr.type == TokenType::Operator || curr.type == TokenType::OpenBrace;
     }
     return std::nullopt;
 }
@@ -191,7 +193,7 @@ static std::optional<bool> CheckAtRefAndTemplateSpacing(const std::vector<Token>
     const auto& curr = tokens[currIdx];
 
     if (curr.type == TokenType::At)
-        return CheckRightAtSpacing(prev, opts.pointerAlignment);
+        return CheckRightAtSpacing(tokens, prevIdx, opts.pointerAlignment);
     if (prev.type == TokenType::At)
         return CheckLeftAtSpacing(tokens, prevIdx, curr, opts);
     if (auto refRes = CheckReferenceSpacing(tokens, prevIdx, currIdx, opts))
@@ -230,7 +232,8 @@ static std::optional<bool> CheckParenAndBracketSpacing(const std::vector<Token>&
     }
     if (curr.type == TokenType::OpenBracket)
     {
-        if (prev.type == TokenType::Identifier || prev.type == TokenType::CloseBracket ||
+        // A built-in type keyword before `[` is an array type such as `int[]`.
+        if (IsTypeLikePrecedingToken(prev) || prev.type == TokenType::CloseBracket ||
             prev.type == TokenType::CloseParen)
         {
             return false;
@@ -296,7 +299,10 @@ static bool CheckWordAndLiteralSpacing(const Token& prev, const Token& curr)
         return true;
     if (prev.type == TokenType::Identifier && IsWordOrLiteralType(curr.type))
         return true;
-    if (prev.type == TokenType::CloseParen && (IsWordOrKeywordType(curr.type) || curr.type == TokenType::OpenBrace))
+    // An attached `{` follows a name (`class A {`) or a parameter list (`void f() {`).
+    if (curr.type == TokenType::OpenBrace && (prev.type == TokenType::CloseParen || prev.type == TokenType::Identifier))
+        return true;
+    if (prev.type == TokenType::CloseParen && IsWordOrKeywordType(curr.type))
         return true;
     if (prev.type == TokenType::CloseBracket && IsWordOrKeywordType(curr.type))
         return true;

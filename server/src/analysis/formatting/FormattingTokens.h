@@ -73,6 +73,14 @@ std::vector<Token> Tokenize(std::string_view src);
 bool IsTypeLikePrecedingToken(const Token& tok);
 
 /**
+ * @brief Checks if the token at `idx` ends a type, including an array suffix such as `[]` in `T[]`.
+ * @param[in] tokens Token stream.
+ * @param[in] idx Index of the candidate token; must be a valid index into `tokens`.
+ * @return True if the token is a type name, a built-in type keyword, a template closer or the `]` of an empty `[]`.
+ */
+bool IsTypeLikeAt(const std::vector<Token>& tokens, size_t idx);
+
+/**
  * @brief Determines if an '@' token belongs to a type declarator (e.g. Type@ var).
  * @param[in] tokens Token stream.
  * @param[in] atIdx Index of the '@' token.

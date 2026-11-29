@@ -10,6 +10,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - The formatter wrote `T & name(...)` for a function that returns a reference (`Vector2& opAdd(...)` in a class or a stub) as if it were a bitwise AND, ignoring the reference alignment.
 - The formatter wrote `uint (-1)` and `int (x)` for a built-in type used as a conversion, and `get ()` for a method named like a contextual keyword. The parenthesis now follows the name, as in any other call.
+- The formatter wrote `T[] & f(const T[] & in x)` and `? & out a` for a reference after an array suffix or the any type, `int []` and `uint8 []@k(...)` for a built-in array type and a handle to it, and `class A{` for a type or namespace declared with the opening brace on the same line (K&R). References and handles after `[]` or `?` keep the configured alignment, `int[]` has no space, and the brace follows a space.
 
 ### Changed
 

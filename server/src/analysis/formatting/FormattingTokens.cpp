@@ -158,6 +158,14 @@ bool IsTypeLikePrecedingToken(const Token& tok)
     return tok.type == TokenType::Keyword && IsBuiltInTypeKeyword(tok.text);
 }
 
+bool IsTypeLikeAt(const std::vector<Token>& tokens, size_t idx)
+{
+    if (IsTypeLikePrecedingToken(tokens[idx]))
+        return true;
+    // `T[]` ends in an empty bracket pair, which cannot be an index expression.
+    return tokens[idx].type == TokenType::CloseBracket && idx > 0 && tokens[idx - 1].type == TokenType::OpenBracket;
+}
+
 bool IsHandleTypeDeclarator(const std::vector<Token>& tokens, size_t atIdx)
 {
     size_t p = atIdx;
@@ -165,7 +173,7 @@ bool IsHandleTypeDeclarator(const std::vector<Token>& tokens, size_t atIdx)
     {
         p--;
     }
-    return p > 0 && IsTypeLikePrecedingToken(tokens[p - 1]);
+    return p > 0 && IsTypeLikeAt(tokens, p - 1);
 }
 
 bool IsStatementStartBefore(const std::vector<Token>& tokens, size_t p)
@@ -207,13 +215,13 @@ bool IsReferenceTypeDeclarator(const std::vector<Token>& tokens, size_t ampIdx)
 
     const auto& typeTok = tokens[p - 1];
     if (p < ampIdx)
-        return IsTypeLikePrecedingToken(typeTok);
-    if (typeTok.isTemplateCloser || (typeTok.type == TokenType::Keyword && IsBuiltInTypeKeyword(typeTok.text)))
+        return IsTypeLikeAt(tokens, p - 1);
+    // `?&` is the any-type parameter; a ternary never takes the address of its branch.
+    if (typeTok.type == TokenType::Question)
         return true;
-    if (typeTok.type != TokenType::Identifier)
-        return false;
-
-    return IsIdentifierReferenceDecl(tokens, p, ampIdx);
+    if (typeTok.type == TokenType::Identifier)
+        return IsIdentifierReferenceDecl(tokens, p, ampIdx);
+    return IsTypeLikeAt(tokens, p - 1);
 }
 
 /**
