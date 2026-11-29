@@ -138,6 +138,14 @@ A host often ships its API as more than one predefined stub, for example the cor
 <p align="center"><img src="client/images/formatting.gif" alt="Formatting" width="720"></p>
 <p align="center"><em>Format the whole script or just the selected lines.</em></p>
 
+Format on save: VS Code's `editor.formatOnSave` uses the server's document formatter. To enable it for `.as` files only, add to `settings.json`:
+
+```json
+"[angelscript]": {
+  "editor.formatOnSave": true
+}
+```
+
 ### Inlay hints
 
 <p align="center"><img src="client/images/inlay-hints.gif" alt="Inlay hints" width="720"></p>

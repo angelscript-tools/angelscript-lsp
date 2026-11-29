@@ -186,6 +186,7 @@ Apply these rules to C++ changes in `server/src/`. The Planner runs the verifica
 | `check-diagnostic-codes.py` | Diagnostic code registry |
 | `check-client-l10n.py`, `sync-readme-settings.py --check` | §10 and settings catalog |
 | `check-grammar-names.py`, `check-grammar-pin.py` | Rule 4.8 and the grammar pin |
+| `check-dependency-pins.py` | FetchContent pins are stable tags (§11) |
 | `check-ast-traversal.py` | Rules 1.2 and 4.7–4.10, AST traversal checks for Rules 4.1–4.2, and PROHIBITIONS 6, 7, 12–15 |
 | `check-refactor-ledger.py` | §9.6 |
 | `check-raw-literal-compare.py` | PROHIBITION 16 |
@@ -215,6 +216,7 @@ Use one ledger entry per orchestration job with an ID like `REF-P20-ISOLATION-ID
 2. **Release Bodies.** Use `server/scripts/extract-release-notes.py` to publish the exact detailed Markdown entry, preserving the git comparison link. Never use a blank release body or a generic commit summary. Keep `--generate-notes` as a fallback only. Sync historical releases with `server/scripts/sync-github-releases.py`.
 3. **Privacy.** Never commit or publish personal email addresses, local usernames, or machine-specific paths in changelogs, fixtures, or code. Use generic paths or randomized fixtures such as `angel_lsp::test::GenerateRandomSymbolName()`. See §12.6.
 4. **Canonical Docs.** Use `AGENTS.md`, `docs/REFACTOR_LEDGER.json`, `docs/GUIDE*.md`, `docs/CONFIGURATION*.md`, `docs/RULES*.md`, and `CHANGELOG.md`. Keep structural refactoring records in the ledger (§9.6). Keep temporary logs, scratch scripts, and ad hoc configuration out of the root.
+5. **Pinned Dependencies.** Pin every `FetchContent_Declare` dependency in `server/cmake/*.cmake` to an upstream stable release tag (or a 40-hex commit SHA with a trailing `# <tag>` comment or an entry in `server/scripts/dependency-pins.json`).
 
 ### 11.5. Repository Layout
 
@@ -238,3 +240,10 @@ Keep `schemas/angelscript.rules.schema.json` and `client/schemas/angelscript.rul
 4. **Performance Acceptance.** Keep a speed change only if the target row improves by at least 5% at both 5k and 20k lines and no other row worsens by more than about 3% (noise floor). Otherwise revert every file of the job, including tests and the ledger entry, and report the numbers. Use Linux `perf` in the container and a baseline binary built from `git stash`. Interleave four runs per side, or six for noisy rows such as `codeLens`. Compare p50 and p95 medians within the same session. If profiling shows remaining cost spread across parser and index construction, report that limit.
 5. **Edit Contracts.** Start every modification from an exact contract, such as first-pass data structures and `std::string_view` overloads. Delegate AST and symbol lookups to the executor. Ask for about 30 lines covering `ts_*` calls, `std::string` use, recursion, and exact call sites.
 6. **Privacy.** Keep personal emails, usernames, and machine paths out of briefs, prompts, ledger entries, fixtures, and changelogs. Keep personal information out of requests to external services.
+
+## Skills
+
+- [quality-gates](.agents/skills/quality-gates/SKILL.md) — run the static quality, formatting, AST, ledger, and pin gates (§9, §12.3).
+- [build-and-test](.agents/skills/build-and-test/SKILL.md) — configure and build Release targets, CTest suite, parity oracle, differential corpus, and client tests.
+- [bump-dependency](.agents/skills/bump-dependency/SKILL.md) — update `FetchContent_Declare` or grammar pins and run pin verification gates.
+- [release](.agents/skills/release/SKILL.md) — synchronize changelogs, verify release notes extraction, and follow tag-driven CI publishing (§11).

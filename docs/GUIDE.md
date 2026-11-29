@@ -123,6 +123,17 @@ Add `game.as.predefined` beside `main.as` and put `int HostScore();` in it. In `
 - An empty `angelscript.predefined.active` selects the first discovered stub in path order. Use `"all"` to load every discovered stub.
 - Run **Select Predefined Stub** or **Select Predefined Stubs** from the Command Palette. You can also open the actions menu from the **AngelScript IntelliSense** language status item.
 
+### Generate a stub from a host
+
+- For scripts targeting `angelscript-cli` (built on AngelScript 2.39 or later), run `angelscript --dump-predefined` (or `asc --dump-predefined`) to print its registered API (including any `--addon` libraries) as an `.as.predefined` stub.
+- For older hosts or other applications, dump the engine configuration with AngelScript's `WriteConfigToFile` (or `WriteConfigToStream`) from the `scripthelper` add-on, then convert it with:
+
+  ```bash
+  angel_lsp --convert-config <as_config.txt> [output.as.predefined]
+  ```
+
+  If `output.as.predefined` is omitted, the converter prints the stub to standard output. It reads `//` comments and `WriteConfigToFile` directives (`namespace`, `enum`, `enumval`, `typedef`, `funcdef`, `intf`, `intfmthd`, `objtype`, `objbeh`, `objmthd`, `objprop`, `func`, and `prop`); constructor (`0`), destructor (`2`), and factory (`3`) behaviours become class constructors/destructors, and other `objbeh` entries become methods. It parses `ep` engine property lines internally (`1, 5, 6, 10, 14, 17, 18, 20, 21, 22, 23, 24, 39, 40`), but `--convert-config` outputs only the `.as.predefined` stub—configure engine options separately in `angelscript.engine.*` or `angelscript.rules.json`. Unrecognized directives are ignored.
+
 ## Engine Rules (`angelscript.rules.json`)
 
 If your engine calls `MapInit` from C++, add it to the engine rules to clear the unused-function warning. You can also use rules to link `BaseClass` to a native class in a stub or flag calls and declarations that break your host’s rules.

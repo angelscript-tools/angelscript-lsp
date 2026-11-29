@@ -127,6 +127,14 @@ Un anfitrión suele entregar su API en más de un stub predefinido, por ejemplo 
 <p align="center"><img src="https://raw.githubusercontent.com/angelscript-tools/angelscript-lsp/main/client/images/formatting.gif" alt="Formato" width="720"></p>
 <p align="center"><em>Da formato a todo el script o solo a las líneas seleccionadas.</em></p>
 
+Formato al guardar: `editor.formatOnSave` en VS Code usa el formateador de documentos del servidor. Para activarlo solo en archivos `.as`, añade a `settings.json`:
+
+```json
+"[angelscript]": {
+  "editor.formatOnSave": true
+}
+```
+
 ### Pistas en línea
 
 <p align="center"><img src="https://raw.githubusercontent.com/angelscript-tools/angelscript-lsp/main/client/images/inlay-hints.gif" alt="Pistas en línea" width="720"></p>

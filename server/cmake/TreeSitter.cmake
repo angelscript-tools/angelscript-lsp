@@ -1,4 +1,5 @@
 # ── Tree-Sitter Runtime ───────────────────────────────────────────────────
+# Pinned to upstream stable release tag v0.26.11.
 FetchContent_Declare(tree_sitter_runtime GIT_REPOSITORY https://github.com/tree-sitter/tree-sitter.git GIT_TAG v0.26.11)
 FetchContent_MakeAvailable(tree_sitter_runtime)
 add_library(tree_sitter_runtime STATIC "${tree_sitter_runtime_SOURCE_DIR}/lib/src/lib.c")
@@ -49,7 +50,11 @@ if(ANGELLSP_TREE_SITTER_ANGELSCRIPT_SOURCE)
     set(tree_sitter_angelscript_SOURCE_DIR "${ANGELLSP_TREE_SITTER_ANGELSCRIPT_SOURCE}")
     message(STATUS "tree-sitter-angelscript: local checkout at ${tree_sitter_angelscript_SOURCE_DIR}")
 else()
-    FetchContent_Declare(tree_sitter_angelscript GIT_REPOSITORY https://github.com/angelscript-tools/tree-sitter-angelscript.git GIT_TAG 2ef44640365aaf836c648588470a23d48836295a)
+    # Pinned by the commit of the stable tag named in the trailing comment;
+    # checked against build trees by server/scripts/check-grammar-pin.py.
+    FetchContent_Declare(tree_sitter_angelscript GIT_REPOSITORY https://github.com/angelscript-tools/tree-sitter-angelscript.git
+        GIT_TAG d689047336e3ad6ecf3ce76a38b887198fc97367 # v1.0.1
+    )
     FetchContent_MakeAvailable(tree_sitter_angelscript)
 endif()
 
@@ -67,6 +72,7 @@ else()
 endif()
 
 # ── Tree-Sitter Doxygen Grammar ───────────────────────────────────────────
+# Pinned by commit SHA: no stable upstream tag contains this revision (tracked exception in server/scripts/dependency-pins.json).
 if(POLICY CMP0169)
     cmake_policy(SET CMP0169 OLD)
 endif()

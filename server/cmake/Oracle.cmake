@@ -19,11 +19,12 @@ endif()
 
 include(FetchContent)
 
-# The same fork AS-Harness builds against, so the oracle answers what that harness answered.
+# Pinned to the AngelScript release tag matching the supported language baseline (the same fork
+# AS-Harness builds against, so the oracle answers what that harness answered).
 FetchContent_Declare(
     angelscript_sdk
     GIT_REPOSITORY https://github.com/anjo76/angelscript.git
-    GIT_TAG        master
+    GIT_TAG        v2.39.0
     GIT_SHALLOW    TRUE
 )
 FetchContent_MakeAvailable(angelscript_sdk)

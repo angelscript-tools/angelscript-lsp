@@ -123,6 +123,17 @@ Añade `game.as.predefined` junto a `main.as` y declara `int HostScore();`. En `
 - Si dejas `angelscript.predefined.active` vacío, se carga el primer stub detectado por orden de ruta. Usa `"all"` para cargarlos todos.
 - Si prefieres elegirlos desde VS Code, busca **Seleccionar stub predefinido** o **Seleccionar stubs predefinidos** en la paleta de comandos. También puedes abrir el menú de acciones desde el indicador de estado **AngelScript IntelliSense**.
 
+### Generar un stub desde un host
+
+- Para scripts dirigidos a `angelscript-cli` (basado en AngelScript 2.39 o posterior), ejecuta `angelscript --dump-predefined` (o `asc --dump-predefined`) para imprimir su API registrada (incluidos los complementos indicados con `--addon`) en formato `.as.predefined`.
+- Para versiones anteriores u otras aplicaciones anfitrionas, vuelca la configuración del motor con `WriteConfigToFile` (o `WriteConfigToStream`) del complemento `scripthelper` de AngelScript y conviértela con:
+
+  ```bash
+  angel_lsp --convert-config <as_config.txt> [output.as.predefined]
+  ```
+
+  Si omites `output.as.predefined`, el conversor escribe el stub en la salida estándar. Acepta comentarios `//` y directivas de `WriteConfigToFile` (`namespace`, `enum`, `enumval`, `typedef`, `funcdef`, `intf`, `intfmthd`, `objtype`, `objbeh`, `objmthd`, `objprop`, `func` y `prop`); los comportamientos de constructor (`0`), destructor (`2`) y fábrica (`3`) pasan a ser constructores o destructores de clase, y el resto de `objbeh` se emiten como métodos. Aunque analiza internamente líneas `ep` (`1, 5, 6, 10, 14, 17, 18, 20, 21, 22, 23, 24, 39, 40`), `--convert-config` solo genera el stub `.as.predefined`: configura las opciones del motor aparte en `angelscript.engine.*` o `angelscript.rules.json`. Las directivas no reconocidas se ignoran.
+
 ## Reglas del motor (`angelscript.rules.json`)
 
 Si el motor llama a `MapInit` desde C++, agrégalo a las reglas para que el editor deje de marcarlo como función sin usar. Las reglas también sirven para asociar `BaseClass` con una clase nativa del stub o señalar llamadas y declaraciones que tu motor restringe.

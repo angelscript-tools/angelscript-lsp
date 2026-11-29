@@ -44,6 +44,7 @@ def main():
     # 5. Tree-Sitter Grammar Names & Pin Audit
     run_step("Tree-Sitter Grammar Names", "python server/scripts/check-grammar-names.py")
     run_step("Tree-Sitter Grammar Pin", "python server/scripts/check-grammar-pin.py")
+    run_step("Dependency Pins", "python server/scripts/check-dependency-pins.py")
 
     # 6. AST Traversal & Parent-Climb Invariants
     run_step("AST Traversal Invariants", "python server/scripts/check-ast-traversal.py")
