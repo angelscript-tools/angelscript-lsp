@@ -6,9 +6,13 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [1.2.10] - 2026-11-29
+
 ### Added
 
 - Press F5 on a saved `.as` file with no `launch.json` to run it with the external runner (`angelscript`, `asc` or `angelscript-cli` on PATH, or `angelscript.runner.path`), the way Python does. Without a runner, F5 still attaches to the default engine port. **Add Configuration** offers "AngelScript: Run Current File" first.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-lsp/compare/v1.2.9...v1.2.10
 
 ## [1.2.9] - 2026-11-28
 
