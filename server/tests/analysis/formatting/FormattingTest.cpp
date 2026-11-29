@@ -1013,6 +1013,77 @@ TEST_SUITE("analysis/formatting/Formatting")
         CHECK(FormatSourceCode(refCode, midOpts).find("const " + typeName + " & in " + varName) != std::string::npos);
     }
 
+    TEST_CASE("Formatting - A function returning a reference follows the reference alignment")
+    {
+        const std::string typeName = test::GenerateRandomSymbolName("Vec");
+        const std::string fnName = test::GenerateRandomSymbolName("opAssign");
+        const std::string source =
+            "class " + typeName + " { " + typeName + "&" + fnName + "(const " + typeName + "&in o); }";
+
+        FormatLayoutOptions options;
+        options.tabSize = 4;
+        options.insertSpaces = true;
+
+        FormatCodeOptions left;
+        left.options = options;
+        left.referenceAlignment = ReferenceAlignment::Left;
+        CHECK(FormatSourceCode(source, left).find("    " + typeName + "& " + fnName + "(") != std::string::npos);
+
+        FormatCodeOptions right;
+        right.options = options;
+        right.referenceAlignment = ReferenceAlignment::Right;
+        CHECK(FormatSourceCode(source, right).find("    " + typeName + " &" + fnName + "(") != std::string::npos);
+
+        FormatCodeOptions middle;
+        middle.options = options;
+        middle.referenceAlignment = ReferenceAlignment::Middle;
+        CHECK(FormatSourceCode(source, middle).find("    " + typeName + " & " + fnName + "(") != std::string::npos);
+    }
+
+    TEST_CASE("Formatting - A built-in type used as a conversion takes no space before the parenthesis")
+    {
+        const std::string name = test::GenerateRandomSymbolName("count");
+        const std::string source =
+            "void f(uint " + name + " = uint(-1), float g = float (2)) { int z = int (" + name + "); }";
+
+        FormatCodeOptions opts;
+        opts.options.tabSize = 4;
+        opts.options.insertSpaces = true;
+        const std::string out = FormatSourceCode(source, opts);
+        CHECK(out.find("= uint(-1)") != std::string::npos);
+        CHECK(out.find("= float(2)") != std::string::npos);
+        CHECK(out.find("= int(" + name + ")") != std::string::npos);
+    }
+
+    TEST_CASE("Formatting - A method named like a contextual keyword takes no space before the parenthesis")
+    {
+        const std::string typeName = test::GenerateRandomSymbolName("Holder");
+        const std::string source = "class " + typeName + " { int get() const; void set(int v); void x() { get (); } }";
+
+        FormatCodeOptions opts;
+        opts.options.tabSize = 4;
+        opts.options.insertSpaces = true;
+        const std::string out = FormatSourceCode(source, opts);
+        CHECK(out.find("int get() const;") != std::string::npos);
+        CHECK(out.find("void set(int v);") != std::string::npos);
+        CHECK(out.find("get();") != std::string::npos);
+        CHECK(out.find("get ()") == std::string::npos);
+    }
+
+    TEST_CASE("Formatting - A bitwise AND with a call stays a binary operator")
+    {
+        const std::string fnName = test::GenerateRandomSymbolName("mask");
+        const std::string source = "void g(int a) { int b = a&" + fnName + "(a); if (a&" + fnName + "(b)) {} }";
+
+        FormatCodeOptions opts;
+        opts.options.tabSize = 4;
+        opts.options.insertSpaces = true;
+        opts.referenceAlignment = ReferenceAlignment::Left;
+        const std::string out = FormatSourceCode(source, opts);
+        CHECK(out.find("a & " + fnName + "(a)") != std::string::npos);
+        CHECK(out.find("a & " + fnName + "(b)") != std::string::npos);
+    }
+
     TEST_CASE("Formatting - CombinatorialSpacingRulesTest")
     {
         const std::string fn = test::GenerateRandomSymbolName("calc");

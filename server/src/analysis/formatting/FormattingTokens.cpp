@@ -182,8 +182,14 @@ bool IsIdentifierReferenceDecl(const std::vector<Token>& tokens, size_t p, size_
         return true;
     if (ampIdx + 1 < tokens.size() && IsDirectionKeyword(tokens[ampIdx + 1]))
         return true;
-    return IsStatementStartBefore(tokens, p) && ampIdx + 2 < tokens.size() &&
-           tokens[ampIdx + 1].type == TokenType::Identifier && tokens[ampIdx + 2].text == "=";
+    if (!IsStatementStartBefore(tokens, p) || ampIdx + 2 >= tokens.size() ||
+        tokens[ampIdx + 1].type != TokenType::Identifier)
+    {
+        return false;
+    }
+    // `T& name = ...` declares a reference; `T& name(...)` at the start of a member or global declaration is a
+    // function returning one (a bitwise AND statement that begins this way has no effect, so none is written).
+    return tokens[ampIdx + 2].text == "=" || tokens[ampIdx + 2].type == TokenType::OpenParen;
 }
 
 bool IsReferenceTypeDeclarator(const std::vector<Token>& tokens, size_t ampIdx)

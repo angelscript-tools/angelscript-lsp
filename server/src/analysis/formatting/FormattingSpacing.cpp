@@ -201,8 +201,10 @@ static std::optional<bool> CheckAtRefAndTemplateSpacing(const std::vector<Token>
 
 static bool IsCallLikePrecedingToken(const Token& tok)
 {
-    return tok.type == TokenType::Identifier || tok.text == parser::keywords::Super ||
-           tok.text == parser::keywords::This || tok.text == "cast" || tok.text == parser::keywords::Function;
+    // A built-in type keyword before `(` is a constructor-style conversion such as `uint(-1)`; a contextual keyword
+    // such as `get` or `set` is a legal function name, so a call to it reads like any other.
+    return tok.type == TokenType::Identifier || IsTypeLikePrecedingToken(tok) ||
+           (tok.type == TokenType::Keyword && !parser::keywords::IsReserved(tok.text)) || tok.text == "cast";
 }
 
 static std::optional<bool> CheckParenAndBracketSpacing(const std::vector<Token>& tokens, size_t prevIdx, size_t currIdx,
