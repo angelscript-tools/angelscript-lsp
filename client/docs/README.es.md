@@ -256,8 +256,6 @@ Añade una configuración `attach` o `launch` de tipo `angelscript` a `launch.js
 
 ## Otros clientes
 
-Esta extensión también está disponible en Open VSX: [AngelScript Language Server (Open VSX)](https://open-vsx.org/extension/Gaftherman/angelscript-gaftherman).
-
 Existen otros servidores de lenguaje para AngelScript. Si este no encaja con tu proyecto, te recomendamos abiertamente probarlos:
 
 - [sashi0034/angel-lsp](https://github.com/sashi0034/angel-lsp): otro servidor de lenguaje de AngelScript para VS Code. Sigue en desarrollo y también tiene una implementación para IntelliJ.
