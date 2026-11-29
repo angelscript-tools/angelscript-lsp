@@ -1818,7 +1818,11 @@ export async function activate(context: ExtensionContext) {
         }));
 
     context.subscriptions.push(
-        debug.registerDebugConfigurationProvider('angelscript', new AngelScriptConfigurationProvider()));
+        debug.registerDebugConfigurationProvider(
+            'angelscript',
+            new AngelScriptConfigurationProvider(
+                folder => workspace.getConfiguration('angelscript', folder).get<string>('runner.path', '')
+            )));
     context.subscriptions.push(
         debug.registerDebugAdapterDescriptorFactory(
             'angelscript',

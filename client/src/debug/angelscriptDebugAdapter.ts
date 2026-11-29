@@ -4,16 +4,46 @@ import * as net from 'net';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import type { LanguageClient } from 'vscode-languageclient/node';
-import { resolveRunner } from './runnerResolver';
+import { resolveRunner, scriptToRun, type RunnerResolverDependencies } from './runnerResolver';
 
 type DebugRequest = vscode.DebugProtocolMessage & { command: string; seq: number; type: string };
+
+/**
+ * @brief Builds the host inputs for runner discovery from the process environment and file system.
+ * @return PATH, platform and an executable-file check that skips Windows batch wrappers, which need a shell.
+ */
+function runnerDependencies(): RunnerResolverDependencies {
+    return {
+        env: process.env,
+        platform: process.platform,
+        fileExists: candidate => {
+            if (process.platform === 'win32' && /\.(bat|cmd)$/i.test(candidate)) {
+                return false;
+            }
+            try {
+                fs.accessSync(candidate, fs.constants.X_OK);
+                return fs.statSync(candidate).isFile();
+            } catch {
+                return false;
+            }
+        }
+    };
+}
 
 /**
  * @brief Provides default debug configurations for AngelScript launch and attach targets.
  */
 export class AngelScriptConfigurationProvider implements vscode.DebugConfigurationProvider {
+    /**
+     * @brief Supplies the runner setting used to run the open script when no launch configuration exists.
+     * @param[in] getRunnerPath Reads the configured external runner path for the given folder.
+     */
+    constructor(
+        private readonly getRunnerPath: (folder: vscode.WorkspaceFolder | undefined) => string = () => ''
+    ) {}
+
     resolveDebugConfiguration(
-        _folder: vscode.WorkspaceFolder | undefined,
+        folder: vscode.WorkspaceFolder | undefined,
         config: vscode.DebugConfiguration,
         _token?: vscode.CancellationToken
     ): vscode.ProviderResult<vscode.DebugConfiguration> {
@@ -23,8 +53,19 @@ export class AngelScriptConfigurationProvider implements vscode.DebugConfigurati
             const editor = vscode.window.activeTextEditor;
             if (editor && editor.document.languageId === 'angelscript') {
                 config.type = 'angelscript';
-                config.name = 'AngelScript: Attach to Engine';
-                config.request = 'attach';
+                // Like Python, F5 on a saved script runs it when a runner is installed; without one it attaches.
+                const program = scriptToRun(
+                    { languageId: editor.document.languageId, scheme: editor.document.uri.scheme, fsPath: editor.document.uri.fsPath },
+                    resolveRunner(this.getRunnerPath(folder), runnerDependencies())
+                );
+                if (program !== undefined) {
+                    config.name = 'AngelScript: Run Current File';
+                    config.request = 'launch';
+                    config.program = program;
+                } else {
+                    config.name = 'AngelScript: Attach to Engine';
+                    config.request = 'attach';
+                }
                 config.host = '127.0.0.1';
                 config.port = workspaceConfig.get<number>('debug.defaultPort', 9002);
                 config.protocol = workspaceConfig.get<string>('debug.defaultProtocol', 'dap');
@@ -105,22 +146,7 @@ class AngelScriptDebugAdapterSession implements vscode.DebugAdapter {
             if (config.executable) {
                 this.spawnProcess(config.executable, config.args ?? [], config.cwd);
             } else if (config.program) {
-                this.runner = resolveRunner(runnerSetting, {
-                    env: process.env,
-                    platform: process.platform,
-                    fileExists: candidate => {
-                        // Windows batch wrappers require a shell, while the debugger launches executables directly.
-                        if (process.platform === 'win32' && /\.(bat|cmd)$/i.test(candidate)) {
-                            return false;
-                        }
-                        try {
-                            fs.accessSync(candidate, fs.constants.X_OK);
-                            return fs.statSync(candidate).isFile();
-                        } catch {
-                            return false;
-                        }
-                    }
-                });
+                this.runner = resolveRunner(runnerSetting, runnerDependencies());
                 return;
             }
         }

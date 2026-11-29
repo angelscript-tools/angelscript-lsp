@@ -173,6 +173,12 @@
         "initialConfigurations": [
           {
             "type": "angelscript",
+            "name": "AngelScript: Run Current File",
+            "request": "launch",
+            "program": "${file}"
+          },
+          {
+            "type": "angelscript",
             "name": "AngelScript: Attach to Engine",
             "request": "attach",
             "host": "127.0.0.1",

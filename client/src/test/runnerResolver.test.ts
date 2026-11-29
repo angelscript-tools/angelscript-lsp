@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import { randomUUID } from 'crypto';
-import { resolveRunner } from '../debug/runnerResolver';
+import { resolveRunner, scriptToRun } from '../debug/runnerResolver';
 
 suite('resolveRunner', () => {
     test('uses the configured executable before searching PATH', () => {
@@ -127,5 +127,27 @@ suite('resolveRunner', () => {
             platform: 'linux',
             fileExists: () => assert.fail('An empty PATH supplies no candidates')
         }), { error: 'not-found' });
+    });
+});
+
+suite('scriptToRun', () => {
+    const found = { path: `/bin-${randomUUID()}/asc` };
+    const missing = { error: 'not-found' } as const;
+
+    test('runs a saved AngelScript file when a runner exists', () => {
+        const fsPath = `/work-${randomUUID()}/script.as`;
+        assert.strictEqual(scriptToRun({ languageId: 'angelscript', scheme: 'file', fsPath }, found), fsPath);
+    });
+
+    test('attaches when no runner is installed', () => {
+        const fsPath = `/work-${randomUUID()}/script.as`;
+        assert.strictEqual(scriptToRun({ languageId: 'angelscript', scheme: 'file', fsPath }, missing), undefined);
+    });
+
+    test('attaches for unsaved documents, other languages and no editor', () => {
+        const fsPath = `/work-${randomUUID()}/script.as`;
+        assert.strictEqual(scriptToRun({ languageId: 'angelscript', scheme: 'untitled', fsPath }, found), undefined);
+        assert.strictEqual(scriptToRun({ languageId: 'plaintext', scheme: 'file', fsPath }, found), undefined);
+        assert.strictEqual(scriptToRun(undefined, found), undefined);
     });
 });
