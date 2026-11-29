@@ -4,6 +4,8 @@ All notable changes to the "angelscript-lsp" extension will be documented in thi
 
 ## [Unreleased]
 
+## [1.2.9] - 2026-11-28
+
 ### Fixed
 
 - The formatter wrote `T & name(...)` for a function that returns a reference (`Vector2& opAdd(...)` in a class or a stub) as if it were a bitwise AND, ignoring the reference alignment.
@@ -13,6 +15,8 @@ All notable changes to the "angelscript-lsp" extension will be documented in thi
 ### Changed
 
 - `tree-sitter-angelscript` is pinned to the `v1.0.1` tag and `Oracle.cmake` to AngelScript `v2.39.0`; `server/scripts/check-dependency-pins.py` fails the quality gates when a FetchContent dependency is neither a stable tag nor a commit with a `# <tag>` comment.
+
+**Full Changelog**: https://github.com/angelscript-tools/angelscript-lsp/compare/v1.2.8...v1.2.9
 
 ## [1.2.8] - 2026-11-28
 
