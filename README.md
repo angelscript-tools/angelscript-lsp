@@ -300,6 +300,7 @@ If you fix a small bug or add an enhancement, feel free to submit a pull request
 | [angelscript-jit](https://github.com/angelscript-tools/angelscript-jit) | Optional JIT compiler |
 | [angelscript-engine](https://github.com/angelscript-tools/angelscript-engine) | Support for older AngelScript releases |
 | [tree-sitter-angelscript](https://github.com/angelscript-tools/tree-sitter-angelscript) | Tree-sitter grammar the language server uses |
+| [angelscript-api-dumper](https://github.com/angelscript-tools/angelscript-api-dumper) | Writes `.as.predefined` stubs from a running engine |
 
 ### Similar projects
 
